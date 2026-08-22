@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Assessment - DyslexiaDetect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .assessment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .file-upload:hover {
+            border-color: #4361ee;
+            background-color: #f8f9fa;
+        }
+        .file-upload.dragover {
+            border-color: #4361ee;
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard/parent">
+                <i class="fas fa-brain me-2"></i>DyslexiaDetect - Parent Portal
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="assessment-container">
+            <div class="form-card">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-user-plus me-2"></i>New Assessment
+                </h2>
+                
+                <form id="assessmentForm" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="childName" class="form-label">Child's Name *</label>
+                            <input type="text" class="form-control" id="childName" name="childName" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="childAge" class="form-label">Age *</label>
+                            <input type="number" class="form-control" id="childAge" name="childAge" min="4" max="18" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="childGrade" class="form-label">Grade *</label>
+                            <input type="text" class="form-control" id="childGrade" name="childGrade" required>
+                        </div>
+                    </div>
+
+                    <!-- Handwriting Sample -->
+                    <div class="mb-4">
+                        <label class="form-label">Handwriting Sample (Optional)</label>
+                        <div class="file-upload" id="handwritingUpload">
+                            <i class="fas fa-file-image fa-3x text-muted mb-3"></i>
+                            <p class="mb-2">Upload handwriting sample image</p>
+                            <small class="text-muted">PNG, JPG, JPEG, WEBP (Max 16MB)</small>
+                            <input type="file" id="handwritingFile" name="handwriting" accept=".png,.jpg,.jpeg,.webp" class="d-none">
+                        </div>
+                        <div id="handwritingPreview" class="mt-2 d-none">
+                            <img id="handwritingPreviewImg" class="img-thumbnail" style="max-height: 200px;">
+                            <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeFile('handwriting')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Speech Sample -->
+                    <div class="mb-4">
+                        <label class="form-label">Speech Sample (Optional)</label>
+                        <div class="file-upload" id="speechUpload">
+                            <i class="fas fa-file-audio fa-3x text-muted mb-3"></i>
+                            <p class="mb-2">Upload speech sample audio</p>
+                            <small class="text-muted">WAV, MP3, M4A, OGG (Max 16MB)</small>
+                            <input type="file" id="speechFile" name="speech" accept=".wav,.mp3,.m4a,.ogg" class="d-none">
+                        </div>
+                        <div id="speechPreview" class="mt-2 d-none">
+                            <audio id="speechPreviewAudio" controls class="me-2"></audio>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFile('speech')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> At least one sample (handwriting or speech) is required for analysis.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play-circle me-2"></i>Start Assessment
+                        </button>
+                        <a href="/dashboard/parent" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Processing Assessment</h5>
+                    <p class="text-muted">Please wait while we analyze the samples...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // File upload handling
+        document.getElementById('handwritingUpload').addEventListener('click', function() {
+            document.getElementById('handwritingFile').click();
+        });
+
+        document.getElementById('speechUpload').addEventListener('click', function() {
+            document.getElementById('speechFile').click();
+        });
+
+        document.getElementById('handwritingFile').addEventListener('change', function(e) {
+            handleFileSelect(e, 'handwriting');
+        });
+
+        document.getElementById('speechFile').addEventListener('change', function(e) {
+            handleFileSelect(e, 'speech');
+        });
+
+        function handleFileSelect(event, type) {
+            const file = event.target.files[0];
+            if (file) {
+                const previewDiv = document.getElementById(`${type}Preview`);
+                const previewElement = document.getElementById(`${type}Preview${type === 'handwriting' ? 'Img' : 'Audio'}`);
+                
+                if (type === 'handwriting') {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewElement.src = e.target.result;
+                        previewDiv.classList.remove('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewElement.src = URL.createObjectURL(file);
+                    previewDiv.classList.remove('d-none');
+                }
+            }
+        }
+
+        function removeFile(type) {
+            document.getElementById(`${type}File`).value = '';
+            document.getElementById(`${type}Preview`).classList.add('d-none');
+        }
+
+        // Form submission
+        document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const handwritingFile = document.getElementById('handwritingFile').files[0];
+            const speechFile = document.getElementById('speechFile').files[0];
+            
+            if (!handwritingFile && !speechFile) {
+                alert('Please upload at least one sample (handwriting or speech)');
+                return;
+            }
+
+            const formData = new FormData(this);
+            
+            // Show loading modal
+            const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            loadingModal.show();
+
+            try {
+                const response = await fetch('/api/analyze/parent', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Store results in sessionStorage for results page
+                    sessionStorage.setItem('assessmentResults', JSON.stringify(data.results));
+                    sessionStorage.setItem('assessmentId', data.assessment_id);
+                    window.location.href = '/results';
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Assessment error:', error);
+                alert('Assessment failed: ' + error.message);
+            } finally {
+                loadingModal.hide();
+            }
+        });
+
+        // Drag and drop functionality
+        ['handwritingUpload', 'speechUpload'].forEach(id => {
+            const element = document.getElementById(id);
+            
+            element.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            element.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+            
+            element.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                const fileInput = this.querySelector('input[type="file"]');
+                const type = id.replace('Upload', '');
+                
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

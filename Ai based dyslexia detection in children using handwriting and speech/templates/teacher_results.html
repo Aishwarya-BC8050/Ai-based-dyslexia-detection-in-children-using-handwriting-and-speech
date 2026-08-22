@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Results - Dyslexia Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        
+        .result-badge {
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+        
+        .badge-dyslexic {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+        
+        .badge-non-dyslexic {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .metric-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        .recommendation-item {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+        
+        .section-title {
+            color: #495057;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/teacher-dashboard">
+                <i class="fas fa-chalkboard-teacher me-2"></i>Assessment Results
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/teacher-dashboard">
+                    <i class="fas fa-home me-1"></i>Dashboard
+                </a>
+                <a class="nav-link" href="/teacher/submit-assessment">
+                    <i class="fas fa-clipboard-check me-1"></i>New Assessment
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Success Message -->
+        {% if success %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>{{ success }}</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+        
+        <!-- Overall Result -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Overall Assessment Result</h4>
+                <p class="mb-0 mt-2">Analysis for <strong>{{ child_name }}</strong></p>
+            </div>
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-3">
+                            {% if results.final_prediction == 'dyslexic' %}
+                                <span class="text-danger">⚠️ Dyslexia Indicators Detected</span>
+                            {% else %}
+                                <span class="text-success">✅ Minimal Dyslexia Indicators</span>
+                            {% endif %}
+                        </h3>
+                        <p class="mb-0">
+                            Based on analysis of 
+                            {% if results.handwriting %}handwriting{% endif %}
+                            {% if results.handwriting and results.speech %} and {% endif %}
+                            {% if results.speech %}speech{% endif %} samples.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <span class="result-badge {% if results.final_prediction == 'dyslexic' %}badge-dyslexic{% else %}badge-non-dyslexic{% endif %}">
+                            {{ results.final_prediction|title }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Handwriting Results -->
+        {% if results.handwriting %}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-pen-alt me-2"></i>Handwriting Analysis</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    {% for key, value in results.handwriting.items() %}
+                        {% if key not in ['final_prediction', 'recommendation', 'error', 'Model Confidence', 'Risk Level'] %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="metric-card">
+                                <div class="metric-label">{{ key }}</div>
+                                <div class="metric-value">{{ value }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                {% if 'Model Confidence' in results.handwriting %}
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Model Confidence</div>
+                            <div class="metric-value">{{ results.handwriting['Model Confidence'] }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Risk Level</div>
+                            <div class="metric-value">
+                                {% if 'Risk Level' in results.handwriting %}
+                                    {{ results.handwriting['Risk Level'] }}
+                                {% else %}
+                                    {{ 'High' if results.handwriting.final_prediction == 'dyslexic' else 'Low' }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if results.handwriting.recommendation %}
+                <div class="mt-4">
+                    <h5 class="section-title"><i class="fas fa-lightbulb me-2"></i>Recommendations</h5>
+                    {% for rec in results.handwriting.recommendation %}
+                    <div class="recommendation-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>{{ rec }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Speech Results -->
+        {% if results.speech %}
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-microphone-alt me-2"></i>Speech Analysis</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    {% for key, value in results.speech.items() %}
+                        {% if key not in ['final_prediction', 'recommendation', 'error'] %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="metric-card">
+                                <div class="metric-label">{{ key }}</div>
+                                <div class="metric-value">{{ value }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                {% if results.speech.recommendation %}
+                <div class="mt-4">
+                    <h5 class="section-title"><i class="fas fa-lightbulb me-2"></i>Recommendations</h5>
+                    {% for rec in results.speech.recommendation %}
+                    <div class="recommendation-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>{{ rec }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Next Steps -->
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="section-title"><i class="fas fa-forward me-2"></i>Next Steps</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Professional Follow-up:</strong>
+                            <ul class="mt-2 mb-0">
+                                <li>Consult with educational psychologist</li>
+                                <li>Share results with parents/guardians</li>
+                                <li>Consider classroom accommodations</li>
+                                <li>Schedule regular progress monitoring</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important Note:</strong>
+                            <p class="mt-2 mb-0">
+                                This is an automated screening tool, not a diagnostic assessment. 
+                                Final diagnosis should be made by qualified professionals.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                    <a href="/teacher/submit-assessment" class="btn btn-primary">
+                        <i class="fas fa-clipboard-check me-2"></i>New Assessment
+                    </a>
+                    <a href="/teacher-dashboard" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>Back to Dashboard
+                    </a>
+                    <button onclick="downloadPDF()" class="btn btn-success">
+                        <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Download PDF report
+        function downloadPDF() {
+            // Prepare data for PDF generation
+            const pdfData = {
+                results: {{ results|tojson }},
+                child_info: {
+                    name: "{{ child_name }}",
+                    age: "{{ results.child_info.age if results.child_info else 'N/A' }}",
+                    grade: "{{ results.child_info.grade if results.child_info else 'N/A' }}"
+                }
+            };
+            
+            // Show loading
+            const btn = event.target;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating PDF...';
+            btn.disabled = true;
+            
+            // Call API to generate PDF
+            fetch('/api/download-professional-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(pdfData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('PDF generation failed');
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                // Create download link
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                // Fix the filename - use JavaScript Date instead of Jinja2's now()
+                const now = new Date();
+                const timestamp = now.toISOString().slice(0,10).replace(/-/g,'') + '_' + 
+                                  now.getHours().toString().padStart(2,'0') + 
+                                  now.getMinutes().toString().padStart(2,'0');
+                a.download = `Dyslexia_Report_{{ child_name }}_${timestamp}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to generate PDF. Please try again.');
+            })
+            .finally(() => {
+                // Restore button
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            });
+        }
+        
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

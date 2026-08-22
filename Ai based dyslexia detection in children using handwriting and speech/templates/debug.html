@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; margin: 5px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        pre { background: #f5f5f5; padding: 10px; overflow: auto; border: 1px solid #ddd; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>API Debug Page</h1>
+    
+    <div class="section">
+        <h2>1. Test Simple GET Endpoints</h2>
+        <button onclick="testEndpoint('/')">Test / (Home)</button>
+        <button onclick="testEndpoint('/debug')">Test /debug</button>
+        <button onclick="testEndpoint('/api/test-endpoint')">Test /api/test-endpoint</button>
+        <button onclick="testEndpoint('/test')">Test /test</button>
+        <button onclick="testEndpoint('/api/analyze/multimodal')">Test /api/analyze/multimodal (GET)</button>
+        <div id="getResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>2. Test POST to /api/analyze/multimodal</h2>
+        <form id="testForm">
+            <div>
+                <label>Child Name:</label>
+                <input type="text" name="childName" value="Test Child">
+            </div>
+            <div>
+                <label>Age:</label>
+                <input type="number" name="childAge" value="10">
+            </div>
+            <div>
+                <label>Grade:</label>
+                <input type="text" name="childGrade" value="4th Grade">
+            </div>
+            <div>
+                <label>Role:</label>
+                <input type="text" name="role" value="Teacher">
+            </div>
+            <div>
+                <label>Handwriting File (optional):</label>
+                <input type="file" name="handwriting" id="handwritingFile">
+            </div>
+            <div>
+                <label>Speech File (optional):</label>
+                <input type="file" name="speech" id="speechFile">
+            </div>
+            <button type="submit">Test POST Request</button>
+        </form>
+        <div id="postResult"></div>
+    </div>
+    
+    <script>
+        async function testEndpoint(url) {
+            const resultDiv = document.getElementById('getResult');
+            resultDiv.innerHTML = `Testing ${url}...`;
+            
+            try {
+                const response = await fetch(url);
+                const text = await response.text();
+                
+                resultDiv.innerHTML = `
+                    <h3>Response for ${url}:</h3>
+                    <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                    <p><strong>Content-Type:</strong> ${response.headers.get('content-type') || 'Not specified'}</p>
+                    <pre>${escapeHtml(text.substring(0, 2000))}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+        
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('postResult');
+            resultDiv.innerHTML = 'Sending POST request...';
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/api/analyze/multimodal', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const contentType = response.headers.get('content-type');
+                const text = await response.text();
+                
+                resultDiv.innerHTML = `
+                    <h3>Response:</h3>
+                    <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                    <p><strong>Content-Type:</strong> ${contentType || 'Not specified'}</p>
+                    <pre>${escapeHtml(text)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        });
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

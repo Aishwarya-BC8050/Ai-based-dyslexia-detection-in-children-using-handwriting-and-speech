@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Dyslexia Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        
+        .student-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        /* New assessment button styles */
+        .btn-assessment {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-assessment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/teacher-dashboard">
+                <i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/teacher-dashboard">
+                    <i class="fas fa-home me-1"></i>Home
+                </a>
+                <a class="nav-link" href="/teacher/add-student">
+                    <i class="fas fa-user-plus me-1"></i>Add Student
+                </a>
+                <!-- CHANGED: Point to teacher assessment route -->
+                <a class="nav-link" href="/teacher/submit-assessment">
+                    <i class="fas fa-clipboard-check me-1"></i>New Assessment
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Welcome Section -->
+        <div class="welcome-card">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2>Welcome, {{ user.name }}!</h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-school me-2"></i>{{ user.school }}
+                    </p>
+                    <p class="text-muted mt-2">
+                        <i class="fas fa-user-tie me-2"></i>Teacher Account
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/teacher/add-student" class="btn btn-primary-custom me-2">
+                        <i class="fas fa-user-plus me-2"></i>Add New Student
+                    </a>
+                    <a href="/teacher/submit-assessment" class="btn btn-assessment">
+                        <i class="fas fa-clipboard-check me-2"></i>New Assessment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-primary">{{ students|length }}</div>
+                    <div>Total Students</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-success">
+                        {{ students|selectattr('assessments', 'greaterthan', 0)|list|length }}
+                    </div>
+                    <div>Assessed Students</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-warning">
+                        {{ students|selectattr('assessments', 'equalto', 0)|list|length }}
+                    </div>
+                    <div>Pending Assessments</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-info">
+                        {% set total_assessments = namespace(value=0) %}
+                        {% for student in students %}
+                            {% set total_assessments.value = total_assessments.value + student.assessments %}
+                        {% endfor %}
+                        {{ total_assessments.value }}
+                    </div>
+                    <div>Total Assessments</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a href="/teacher/add-student" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-2"></i>Add Student
+                    </a>
+                    <!-- CHANGED: Point to teacher assessment route -->
+                    <a href="/teacher/submit-assessment" class="btn btn-success">
+                        <i class="fas fa-clipboard-check me-2"></i>New Assessment
+                    </a>
+                    <a href="/debug/students" class="btn btn-info">
+                        <i class="fas fa-bug me-2"></i>Debug Students
+                    </a>
+                    <a href="/" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>My Students</h5>
+                <span class="badge bg-primary">{{ students|length }} students</span>
+            </div>
+            <div class="card-body">
+                {% if students %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Grade</th>
+                                    <th>Assessments</th>
+                                    <th>Last Assessment</th>
+                                    <th>Parent Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td><strong>{{ student.name }}</strong></td>
+                                    <td>{{ student.age }}</td>
+                                    <td>{{ student.grade }}</td>
+                                    <td>
+                                        {% if student.assessments > 0 %}
+                                            <span class="badge bg-success">{{ student.assessments }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">0</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if student.last_assessment %}
+                                            {% if student.last_assessment is mapping %}
+                                                {{ student.last_assessment.get('timestamp', '').split('T')[0] if student.last_assessment.get('timestamp') else 'N/A' }}
+                                            {% elif student.last_assessment is string %}
+                                                {{ student.last_assessment.split('T')[0] }}
+                                            {% else %}
+                                                {{ student.last_assessment }}
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">No assessments yet</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if student.has_parent %}
+                                            <i class="fas fa-check text-success" title="Parent email registered"></i>
+                                        {% else %}
+                                            <i class="fas fa-times text-danger" title="No parent email"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <!-- CHANGED: Point to teacher assessment with student pre-selected -->
+                                        <a href="/teacher/submit-assessment?student={{ student.name }}" class="btn btn-sm btn-success">
+                                            <i class="fas fa-play me-1"></i>Assess
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                        <h5>No students yet</h5>
+                        <p class="text-muted">Add your first student to get started</p>
+                        <a href="/teacher/add-student" class="btn btn-primary me-2">
+                            <i class="fas fa-user-plus me-2"></i>Add First Student
+                        </a>
+                        <a href="/teacher/submit-assessment" class="btn btn-success">
+                            <i class="fas fa-clipboard-check me-2"></i>Direct Assessment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Assessment Status -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Assessment Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Quick Assessment Tips:</strong>
+                            <ul class="mt-2 mb-0">
+                                <li>Select a student from your list or enter new information</li>
+                                <li>Upload handwriting samples (images) or speech recordings</li>
+                                <li>Parents will be automatically notified of results</li>
+                                <li>Download professional PDF reports for records</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Note:</strong> For parent notifications to work:
+                            <ul class="mt-2 mb-0">
+                                <li>Ensure parent email is added when creating students</li>
+                                <li>Parents must be registered in the system</li>
+                                <li>Check <a href="/debug/students" class="alert-link">Debug Students</a> to verify parent emails</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+        
+        // Highlight current page in navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

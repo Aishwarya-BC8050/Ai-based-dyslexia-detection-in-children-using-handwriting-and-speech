@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Handwriting Test</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body>
+<div class="container mt-5">
+    <h2>Upload Handwriting Sample</h2>
+
+    <form action="/process-handwriting" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label>Select Image</label>
+            <input type="file" name="handwriting" class="form-control">
+        </div>
+
+        <button class="btn btn-primary">Upload & Test</button>
+    </form>
+</div>
+</body>
+</html>

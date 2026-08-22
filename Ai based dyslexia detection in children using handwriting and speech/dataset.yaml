@@ -1,0 +1,9 @@
+# Paths to training and validation images
+train: C:/Users/aishw/Downloads/handwritting/kaggle/working/synthdata/images/train
+val: C:/Users/aishw/Downloads/handwritting/kaggle/working/synthdata/images/val
+
+# Number of classes
+nc: 2
+
+# Class names
+names: ['dyslexia', 'non-dyslexia']

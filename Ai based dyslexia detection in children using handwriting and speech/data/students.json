@@ -1,0 +1,579 @@
+{
+  "Demo Student": {
+    "name": "Demo Student",
+    "age": 10,
+    "grade": "4th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "demo.parent@school.com",
+    "assessments": [
+      {
+        "timestamp": "2025-12-03T16:39:41.531390",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Demo Student",
+            "age": "10",
+            "grade": "4th Grade"
+          },
+          "handwriting": {
+            "Letter Consistency": "44%",
+            "Spacing Irregularity": "75%",
+            "Writing Pressure": "60%",
+            "Letter Reversals": "79%",
+            "Model Confidence": "55.0%",
+            "Risk Level": "High",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Strong dyslexia indicators detected",
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction recommended"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "val_0752.png",
+          "speech": null
+        },
+        "id": 0
+      },
+      {
+        "timestamp": "2025-12-03T16:47:14.608600",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Demo Student",
+            "age": "10",
+            "grade": "4th Grade"
+          },
+          "handwriting": {
+            "Letter Consistency": "52%",
+            "Spacing Irregularity": "64%",
+            "Writing Pressure": "42%",
+            "Letter Reversals": "76%",
+            "Model Confidence": "55.0%",
+            "Risk Level": "High",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Strong dyslexia indicators detected",
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction recommended"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "val_0752.png",
+          "speech": null
+        },
+        "id": 1
+      }
+    ],
+    "assignments": [
+      {
+        "type": "handwriting",
+        "file": "1764748657_val_0752.png",
+        "submitted_by": "parent@home.com",
+        "timestamp": "2025-12-03T13:27:37.473217"
+      }
+    ]
+  },
+  "Aishwarya BC": {
+    "name": "Aishwarya BC",
+    "age": 4,
+    "grade": "LKG",
+    "teacher": "teacher@school.com",
+    "parent": "aishuparent1@gmail.com",
+    "assessments": [
+      {
+        "timestamp": "2025-12-03T16:29:04.107887",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Aishwarya BC",
+            "age": "4",
+            "grade": "LKG"
+          },
+          "handwriting": {
+            "Letter Consistency": "72%",
+            "Spacing Irregularity": "60%",
+            "Writing Pressure": "55%",
+            "Letter Reversals": "14%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "1763563735_DALL-E-2023-02-13-19-19-35-dyslexia-children-handwriting-letters-h-with-capital-H-and-small-h-letter-further-example_png.rf.7306b296541c796cd793b9ddb72e4999.jpg",
+          "speech": null
+        },
+        "id": 0
+      },
+      {
+        "timestamp": "2025-12-03T16:29:39.733636",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Aishwarya BC",
+            "age": "4",
+            "grade": "LKG"
+          },
+          "handwriting": {
+            "Letter Consistency": "60%",
+            "Spacing Irregularity": "77%",
+            "Writing Pressure": "67%",
+            "Letter Reversals": "8%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "1763563735_DALL-E-2023-02-13-19-19-35-dyslexia-children-handwriting-letters-h-with-capital-H-and-small-h-letter-further-example_png.rf.7306b296541c796cd793b9ddb72e4999.jpg",
+          "speech": null
+        },
+        "id": 1
+      },
+      {
+        "timestamp": "2026-03-13T15:41:07.161517",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Aishwarya BC",
+            "age": "4",
+            "grade": "LKG"
+          },
+          "speech": {
+            "Phonological Awareness": "74%",
+            "Speech Fluency": "61%",
+            "Word Retrieval": "66%",
+            "Sound Blending": "74%",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with a speech therapist",
+              "Multisensory reading instruction",
+              "Use audiobooks alongside reading"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": null,
+          "speech": "4PK1A.wav"
+        },
+        "id": 2
+      }
+    ],
+    "assignments": []
+  },
+  "ravi": {
+    "name": "ravi",
+    "age": 4,
+    "grade": "LKG",
+    "teacher": "teacher@school.com",
+    "parent": "teacher@school.com",
+    "assessments": [
+      {
+        "timestamp": "2026-03-17T06:01:09.192941",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "ravi",
+            "age": "4",
+            "grade": "LKG"
+          },
+          "handwriting": {
+            "Letter Consistency": "79%",
+            "Spacing Irregularity": "62%",
+            "Writing Pressure": "58%",
+            "Letter Reversals": "12%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "speech": {
+            "Phonological Awareness": "54%",
+            "Speech Fluency": "72%",
+            "Word Retrieval": "80%",
+            "Sound Blending": "72%",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with a speech therapist",
+              "Multisensory reading instruction",
+              "Use audiobooks alongside reading"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "Dimage.png",
+          "speech": "4PK1A.wav"
+        },
+        "id": 0
+      }
+    ],
+    "assignments": []
+  },
+  "Emma Johnson": {
+    "name": "Emma Johnson",
+    "age": 8,
+    "grade": "3rd Grade",
+    "teacher": "teacher@school.com",
+    "parent": "johnson.family@school.com",
+    "assessments": [
+      {
+        "timestamp": "2025-12-03T20:55:26.262198",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Emma Johnson",
+            "age": "8",
+            "grade": "3rd Grade"
+          },
+          "handwriting": {
+            "Letter Consistency": "52%",
+            "Spacing Irregularity": "66%",
+            "Writing Pressure": "57%",
+            "Letter Reversals": "78%",
+            "Model Confidence": "55.0%",
+            "Risk Level": "High",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Strong dyslexia indicators detected",
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction recommended"
+            ]
+          },
+          "speech": {
+            "Phonological Awareness": "67%",
+            "Speech Fluency": "65%",
+            "Word Retrieval": "76%",
+            "Sound Blending": "77%",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Consult with a speech therapist",
+              "Multisensory reading instruction",
+              "Use audiobooks alongside reading"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "val_0752.png",
+          "speech": "4dp1a.wav"
+        },
+        "id": 0
+      }
+    ],
+    "assignments": []
+  },
+  "Ethan Johnson": {
+    "name": "Ethan Johnson",
+    "age": 10,
+    "grade": "5th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "johnson.family@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Liam Smith": {
+    "name": "Liam Smith",
+    "age": 9,
+    "grade": "4th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "smith.family@school.com",
+    "assessments": [
+      {
+        "timestamp": "2026-01-16T19:52:12.378306",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Liam Smith",
+            "age": "9",
+            "grade": "4th Grade"
+          },
+          "handwriting": {
+            "Letter Consistency": "78%",
+            "Spacing Irregularity": "61%",
+            "Writing Pressure": "55%",
+            "Letter Reversals": "15%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "Dimage.png",
+          "speech": null
+        },
+        "id": 0
+      }
+    ],
+    "assignments": []
+  },
+  "Lily Smith": {
+    "name": "Lily Smith",
+    "age": 7,
+    "grade": "2nd Grade",
+    "teacher": "teacher@school.com",
+    "parent": "smith.family@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Olivia Brown": {
+    "name": "Olivia Brown",
+    "age": 7,
+    "grade": "2nd Grade",
+    "teacher": "teacher@school.com",
+    "parent": "brown.parent@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Noah Williams": {
+    "name": "Noah Williams",
+    "age": 10,
+    "grade": "5th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "williams.parent@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Ava Jones": {
+    "name": "Ava Jones",
+    "age": 8,
+    "grade": "3rd Grade",
+    "teacher": "teacher@school.com",
+    "parent": "jones.parent@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Lucas Garcia": {
+    "name": "Lucas Garcia",
+    "age": 9,
+    "grade": "4th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "garcia.parent@school.com",
+    "assessments": [],
+    "assignments": []
+  },
+  "Isabella Miller": {
+    "name": "Isabella Miller",
+    "age": 11,
+    "grade": "6th Grade",
+    "teacher": "teacher@school.com",
+    "parent": "miller.parent@school.com",
+    "assessments": [
+      {
+        "timestamp": "2026-03-17T09:29:56.816634",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Isabella Miller",
+            "age": "11",
+            "grade": "6th Grade"
+          },
+          "handwriting": {
+            "Letter Consistency": "79%",
+            "Spacing Irregularity": "68%",
+            "Writing Pressure": "66%",
+            "Letter Reversals": "18%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "speech": {
+            "Phonological Awareness": "71%",
+            "Speech Fluency": "61%",
+            "Word Retrieval": "77%",
+            "Sound Blending": "74%",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Consult with a speech therapist",
+              "Multisensory reading instruction",
+              "Use audiobooks alongside reading"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "Dimage.png",
+          "speech": "4PK1A.wav"
+        },
+        "id": 0
+      }
+    ],
+    "assignments": []
+  },
+  "susma": {
+    "name": "susma",
+    "age": 10,
+    "grade": "5",
+    "teacher": "teacher@school.com",
+    "parent": "parent@home.com",
+    "assessments": [
+      {
+        "timestamp": "2026-03-13T15:40:14.880760",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "susma",
+            "age": "10",
+            "grade": "5"
+          },
+          "handwriting": {
+            "Letter Consistency": "79%",
+            "Spacing Irregularity": "64%",
+            "Writing Pressure": "74%",
+            "Letter Reversals": "8%",
+            "Model Confidence": "Using YOLO detection",
+            "final_prediction": "non-dyslexic",
+            "recommendation": [
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction",
+              "Additional reading/writing time"
+            ]
+          },
+          "final_prediction": "non-dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "1763563735_DALL-E-2023-02-13-19-19-35-dyslexia-children-handwriting-letters-h-with-capital-H-and-small-h-letter-further-example_png.rf.7306b296541c796cd793b9ddb72e4999.jpg",
+          "speech": null
+        },
+        "id": 0
+      }
+    ],
+    "assignments": []
+  },
+  "Aishwarya": {
+    "name": "Aishwarya",
+    "age": 10,
+    "grade": "5",
+    "teacher": "teacher@school.com",
+    "parent": "johnson.family@school.com",
+    "assessments": [
+      {
+        "timestamp": "2026-03-17T10:11:48.317494",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Aishwarya",
+            "age": "10",
+            "grade": "5"
+          },
+          "handwriting": {
+            "Letter Consistency": "58%",
+            "Spacing Irregularity": "77%",
+            "Writing Pressure": "53%",
+            "Letter Reversals": "76%",
+            "Model Confidence": "55.0%",
+            "Risk Level": "High",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Strong dyslexia indicators detected",
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction recommended"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "train_0000.png",
+          "speech": null
+        },
+        "id": 0
+      },
+      {
+        "timestamp": "2026-03-17T10:13:00.035381",
+        "results": {
+          "submitted_by": "Teacher",
+          "child_info": {
+            "name": "Aishwarya",
+            "age": "10",
+            "grade": "5"
+          },
+          "handwriting": {
+            "Letter Consistency": "68%",
+            "Spacing Irregularity": "78%",
+            "Writing Pressure": "42%",
+            "Letter Reversals": "60%",
+            "Model Confidence": "55.0%",
+            "Risk Level": "High",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Strong dyslexia indicators detected",
+              "Consult with an educational psychologist",
+              "Multisensory reading instruction recommended"
+            ]
+          },
+          "speech": {
+            "Phonological Awareness": "68%",
+            "Speech Fluency": "63%",
+            "Word Retrieval": "60%",
+            "Sound Blending": "60%",
+            "final_prediction": "dyslexic",
+            "recommendation": [
+              "Consult with a speech therapist",
+              "Multisensory reading instruction",
+              "Use audiobooks alongside reading"
+            ]
+          },
+          "final_prediction": "dyslexic"
+        },
+        "type": "assessment",
+        "submitted_by": "Teacher",
+        "files": {
+          "handwriting": "train_0000.png",
+          "speech": "4PK1A.wav"
+        },
+        "id": 1
+      }
+    ],
+    "assignments": []
+  }
+}

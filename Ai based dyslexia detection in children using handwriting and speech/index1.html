@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DyslexiaDetect - Child Screening</title>
+
+<!-- Bootstrap & Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+  --pri-1: #4e73df; --pri-2: #6f42c1;
+  --success: #1cc88a; --warning: #f6c23e; --danger: #e74a3b;
+  --card: #fff; --muted: #6c757d;
+}
+body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(180deg,#f4f8ff,#fbf6ff); padding-bottom:40px; }
+.navbar { background: linear-gradient(90deg,var(--pri-1), var(--pri-2)); }
+.navbar .navbar-brand { font-weight:700; }
+.hero-section { background: linear-gradient(rgba(78,115,223,0.9), rgba(111,66,193,0.9)); color:white; text-align:center; padding:60px 12px; border-radius:0 0 18px 18px; }
+.card-elev { border-radius:14px; background:var(--card); box-shadow:0 10px 30px rgba(50,50,93,0.08); padding:24px; margin-bottom:24px; }
+.upload-area { border:2px dashed #e2e7fb; border-radius:12px; padding:22px; text-align:center; background:#fbfcff; cursor:pointer; transition:all .2s; margin-bottom:12px; }
+.upload-area:hover { transform:translateY(-3px); border-color:rgba(78,115,223,0.3); }
+.upload-icon { font-size:44px; color:var(--pri-1); margin-bottom:8px; }
+.sample-preview { width:100%; max-height:220px; object-fit:contain; border-radius:8px; display:none; margin-top:12px; }
+.risk-badge { padding:10px 18px; border-radius:999px; font-weight:800; display:inline-block; }
+.risk-low { background: rgba(28,200,138,0.12); color:var(--success); }
+.risk-moderate { background: rgba(246,194,62,0.10); color:var(--warning); }
+.risk-high { background: rgba(231,74,59,0.10); color:var(--danger); }
+.btn-primary { background: linear-gradient(90deg,var(--pri-1),var(--pri-2)); border:none; transition: transform .2s, box-shadow .2s; }
+.btn-primary:hover { transform: scale(1.05); box-shadow:0 6px 15px rgba(78,115,223,0.4); }
+.role-btn { width:120px; height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:1rem; border-radius:16px; transition: transform .2s, box-shadow .2s; }
+.role-btn i { font-size:32px; margin-bottom:8px; }
+.role-btn:hover { transform: scale(1.1); box-shadow:0 6px 15px rgba(78,115,223,0.4); }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container"><a class="navbar-brand" href="#"><i class="fas fa-brain me-2"></i>DyslexiaDetect</a></div>
+</nav>
+
+<section class="hero-section">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold">Early Dyslexia Detection</h1>
+    <p class="lead">Upload a handwriting image or audio for AI-powered screening.</p>
+  </div>
+</section>
+
+<div class="container" style="max-width:800px;">
+  <!-- Role Selection -->
+  <div class="card-elev text-center mb-4" id="roleSection">
+    <h5 class="mb-3">Who is submitting this assessment?</h5>
+    <div class="d-flex justify-content-around">
+      <button class="btn btn-primary role-btn" data-role="Teacher"><i class="fas fa-chalkboard-teacher"></i>Teacher</button>
+      <button class="btn btn-primary role-btn" data-role="Parent"><i class="fas fa-user"></i>Parent</button>
+      <button class="btn btn-primary role-btn" data-role="Guardian"><i class="fas fa-user-shield"></i>Guardian</button>
+    </div>
+  </div>
+
+  <!-- Child Information Form -->
+  <div class="card-elev" id="childFormCard" style="display:none;">
+    <h5>Child Information</h5>
+    <form id="childForm">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Name</label><input type="text" id="childName" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">Age</label><input type="number" id="childAge" class="form-control" min="4" max="18" required></div>
+        <div class="col-md-3"><label class="form-label">Grade</label>
+          <select id="childGrade" class="form-select" required>
+            <option value="">Select</option><option>1st Grade</option><option>2nd Grade</option><option>3rd Grade</option>
+            <option>4th Grade</option><option>5th Grade</option><option>6th Grade</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="form-label fw-bold mt-4">Upload Handwriting</label>
+      <div class="upload-area" id="handwritingDrop">
+        <div class="upload-icon"><i class="fa fa-file-image"></i></div><div>Click or drag & drop an image</div>
+        <input type="file" id="handwritingFile" accept="image/*" hidden>
+        <img id="handwritingPreview" class="sample-preview" alt="handwriting preview">
+      </div>
+
+      <label class="form-label fw-bold mt-3">Upload Speech</label>
+      <div class="upload-area" id="speechDrop">
+        <div class="upload-icon"><i class="fa fa-file-audio"></i></div><div>Click or drag & drop an audio file</div>
+        <input type="file" id="speechFile" accept="audio/*" hidden>
+        <audio id="speechPreview" class="sample-preview" controls></audio>
+      </div>
+
+      <div class="mt-3 d-flex justify-content-between">
+        <button type="reset" class="btn btn-outline-secondary">Reset</button>
+        <button type="submit" class="btn btn-primary" id="analyzeBtn">
+          <span id="analyzeBtnText">Analyze</span>
+          <span id="analyzeSpinner" class="spinner-border spinner-border-sm ms-2" style="display:none"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results -->
+  <div class="card-elev" id="resultsSection" style="display:none;">
+    <div class="text-center mb-3">
+      <div id="riskBadge" class="risk-badge risk-moderate">Moderate Risk</div>
+      <p id="riskText" class="mt-2 text-muted">Further evaluation recommended.</p>
+    </div>
+    <h6>Child</h6>
+    <p><strong>Name:</strong> <span id="resultName"></span> | <strong>Age:</strong> <span id="resultAge"></span> | <strong>Grade:</strong> <span id="resultGrade"></span></p>
+<h6>Submitted By</h6>
+<p id="submittedBy"></p>
+
+    <h6>Verdict</h6>
+    <p id="verdictText" class="lead fw-bold">—</p>
+
+    <h6>Guidance</h6>
+    <div id="medNote"></div>
+
+    <h6>Recommendations</h6>
+    <ul id="recommendationList"></ul>
+
+    <div class="d-flex justify-content-end mt-3">
+      <button class="btn btn-primary" id="newAssessment">Start New Assessment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Role selection
+let selectedRole = null;
+document.querySelectorAll('.role-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    selectedRole = btn.dataset.role;
+    document.getElementById('roleSection').style.display = 'none';
+    document.getElementById('childFormCard').style.display = 'block';
+  });
+});
+
+// File handling
+const files = { handwriting: null, speech: null };
+const previews = { handwriting: document.getElementById('handwritingPreview'), speech: document.getElementById('speechPreview') };
+const fileInputs = { handwriting: document.getElementById('handwritingFile'), speech: document.getElementById('speechFile') };
+const dropAreas = { handwriting: document.getElementById('handwritingDrop'), speech: document.getElementById('speechDrop') };
+
+['handwriting','speech'].forEach(type=>{
+  dropAreas[type].addEventListener('click', ()=>fileInputs[type].click());
+  dropAreas[type].addEventListener('dragover', e=>e.preventDefault());
+  dropAreas[type].addEventListener('drop', e=>{
+    e.preventDefault();
+    const file = e.dataTransfer.files[0]; if(!file) return;
+    fileInputs[type].files = e.dataTransfer.files;
+    handleFile(type, file);
+  });
+  fileInputs[type].addEventListener('change', e=>{ if(e.target.files[0]) handleFile(type, e.target.files[0]); });
+});
+
+function handleFile(type,file){
+  files[type]=file;
+  if(type==='handwriting'){
+    const reader = new FileReader();
+    reader.onload=e=>{ previews[type].src=e.target.result; previews[type].style.display='block'; };
+    reader.readAsDataURL(file);
+  } else { previews[type].src=URL.createObjectURL(file); previews[type].style.display='block'; }
+}
+
+// Form submit
+const childForm = document.getElementById('childForm');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const analyzeBtnText = document.getElementById('analyzeBtnText');
+const analyzeSpinner = document.getElementById('analyzeSpinner');
+const resultsSection = document.getElementById('resultsSection');
+const resultFields = {
+  name: document.getElementById('resultName'),
+  age: document.getElementById('resultAge'),
+  grade: document.getElementById('resultGrade'),
+  riskBadge: document.getElementById('riskBadge'),
+  riskText: document.getElementById('riskText'),
+  verdict: document.getElementById('verdictText'),
+  medNote: document.getElementById('medNote'),
+  recommendations: document.getElementById('recommendationList')
+};
+
+childForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(!files.handwriting && !files.speech) return alert('Please upload at least one file.');
+  analyzeBtn.disabled=true; analyzeBtnText.textContent='Analyzing...'; analyzeSpinner.style.display='inline-block';
+
+  const fd = new FormData();
+  fd.append('role', selectedRole);
+  fd.append('childName', document.getElementById('childName').value.trim());
+  fd.append('childAge', document.getElementById('childAge').value.trim());
+  fd.append('childGrade', document.getElementById('childGrade').value.trim());
+  if(files.handwriting) fd.append('handwriting', files.handwriting);
+  if(files.speech) fd.append('speech', files.speech);
+
+  try{
+    const resp = await fetch('/api/analyze/multimodal',{method:'POST',body:fd});
+    if(!resp.ok) throw new Error('Server error');
+    const data = await resp.json();
+    renderResults(data);
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }catch(err){ alert(err.message); }
+  finally{ analyzeBtn.disabled=false; analyzeBtnText.textContent='Analyze'; analyzeSpinner.style.display='none'; }
+});
+
+function renderResults(result){
+  resultFields.name.textContent = document.getElementById('childName').value;
+  resultFields.age.textContent = document.getElementById('childAge').value;
+  resultFields.grade.textContent = document.getElementById('childGrade').value;
+document.getElementById('submittedBy').textContent = result.role || 'Unknown';
+
+  let riskType='moderate';
+  if(result.final_prediction==='dyslexic') riskType='high';
+  else if(result.final_prediction==='non-dyslexic') riskType='low';
+
+  resultFields.riskBadge.className='risk-badge '+(riskType==='high'?'risk-high':riskType==='low'?'risk-low':'risk-moderate');
+  resultFields.riskBadge.textContent = riskType==='high'?'High Risk':riskType==='low'?'Low Risk':'Moderate Risk';
+  resultFields.riskText.textContent = riskType==='high'?'Strong indication — consider specialist evaluation.':
+                                      riskType==='low'?'Low indication — monitor and support.':'Moderate indication — targeted support recommended.';
+  resultFields.verdict.textContent = riskType==='high'?'Dyslexia Likely — seek specialist assessment':
+                                      riskType==='low'?'Dyslexia Unlikely — monitor and support':'Further evaluation recommended';
+  resultFields.medNote.innerHTML = `<strong>Note:</strong> Dyslexia is managed with reading support, multisensory instruction, speech therapy. Formal assessment recommended.`;
+  resultFields.recommendations.innerHTML = '';
+  ['Start targeted reading and phonics interventions'].forEach(txt=>{
+    const li = document.createElement('li'); li.textContent=txt; resultFields.recommendations.appendChild(li);
+  });
+
+  resultsSection.style.display='block';
+}
+
+document.getElementById('newAssessment').addEventListener('click', ()=>{
+  childForm.reset();
+  previews.handwriting.style.display='none'; previews.speech.style.display='none';
+  resultsSection.style.display='none';
+  document.getElementById('roleSection').style.display='block';
+  document.getElementById('childFormCard').style.display='none';
+  selectedRole=null;
+});
+</script>
+
+</body>
+</html>

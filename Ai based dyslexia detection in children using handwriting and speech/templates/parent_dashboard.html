@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - Dyslexia Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        
+        .child-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #28a745;
+        }
+        
+        .notification-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid #007bff;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-item.unread {
+            background: #f0f7ff;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .notification-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .assessment-badge {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/parent-dashboard">
+                <i class="fas fa-user-circle me-2"></i>Parent Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/parent-dashboard">
+                    <i class="fas fa-home me-1"></i>Home
+                </a>
+                <a class="nav-link" href="/parent/submit-assignment">
+                    <i class="fas fa-upload me-1"></i>Submit Assignment
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Welcome Section -->
+        <div class="welcome-card">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2>Welcome, {{ user.name }}!</h2>
+                    <p class="text-muted mb-0">Parent Dashboard - Track your child's progress</p>
+                    <p class="text-muted mt-2">
+                        <i class="fas fa-envelope me-2"></i>{{ session['user_email'] }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/parent/submit-assignment" class="btn btn-primary-custom">
+                        <i class="fas fa-upload me-2"></i>Submit Assignment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-primary">{{ children|length }}</div>
+                    <div>Children</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-success">
+                        {% set total_assessments = namespace(value=0) %}
+                        {% for child in children %}
+                            {% set total_assessments.value = total_assessments.value + child.assessments|length %}
+                        {% endfor %}
+                        {{ total_assessments.value }}
+                    </div>
+                    <div>Total Assessments</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-warning">
+                        {{ notifications|selectattr('read', 'equalto', false)|list|length }}
+                    </div>
+                    <div>Unread Notifications</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number text-info">
+                        {% set assessed_children = namespace(value=0) %}
+                        {% for child in children %}
+                            {% if child.assessments|length > 0 %}
+                                {% set assessed_children.value = assessed_children.value + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ assessed_children.value }}
+                    </div>
+                    <div>Children Assessed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a href="/parent/submit-assignment" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>Submit Assignment
+                    </a>
+                    {% if children %}
+                        <a href="/parent/assessments/{{ children[0].name }}" class="btn btn-success">
+                            <i class="fas fa-chart-bar me-2"></i>View Assessments
+                        </a>
+                    {% endif %}
+                    <a href="/" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                    <button onclick="markAllNotificationsRead()" class="btn btn-info">
+                        <i class="fas fa-check-double me-2"></i>Mark All as Read
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="row">
+            <!-- Left Column: My Children -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-child me-2"></i>My Children</h5>
+                        <span class="badge bg-primary">{{ children|length }} children</span>
+                    </div>
+                    <div class="card-body">
+                        {% if children %}
+                            {% for child in children %}
+                            <div class="child-card">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="mb-1">{{ child.name }}</h5>
+                                        <p class="text-muted mb-1">
+                                            <i class="fas fa-birthday-cake me-1"></i>Age: {{ child.age }}
+                                            <i class="fas fa-graduation-cap ms-3 me-1"></i>Grade: {{ child.grade }}
+                                        </p>
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-chalkboard-teacher me-1"></i>Teacher: {{ child.teacher }}
+                                        </p>
+                                        <div class="d-flex align-items-center">
+                                            <span class="assessment-badge {% if child.assessments|length > 0 %}bg-success{% else %}bg-warning{% endif %} text-white me-3">
+                                                <i class="fas fa-clipboard-check me-1"></i>{{ child.assessments|length }} assessments
+                                            </span>
+                                            {% if child.assessments|length > 0 %}
+                                                <small class="text-muted">
+                                                    Last: {{ child.assessments[-1].timestamp.split('T')[0] }}
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        {% if child.assessments|length > 0 %}
+                                            <a href="/parent/assessments/{{ child.name }}" class="btn btn-sm btn-success">
+                                                <i class="fas fa-eye me-1"></i>View Reports
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">No assessments yet</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-child"></i>
+                                <h5>No children registered</h5>
+                                <p class="text-muted">Your teacher will add your children to the system</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Notifications -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Notifications</h5>
+                        <span class="badge bg-danger">{{ notifications|selectattr('read', 'equalto', false)|list|length }} unread</span>
+                    </div>
+                    <div class="card-body">
+                        {% if notifications %}
+                            <div id="notificationsList">
+                                {% for notification in notifications %}
+                                <div class="notification-item {% if not notification.read %}unread{% endif %}" 
+                                     id="notification-{{ loop.index0 }}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-2">
+                                                {% if notification.type == 'assessment' %}
+                                                    <i class="fas fa-clipboard-check text-success me-2"></i>
+                                                {% elif notification.type == 'assignment' %}
+                                                    <i class="fas fa-upload text-primary me-2"></i>
+                                                {% elif notification.type == 'new_student' %}
+                                                    <i class="fas fa-user-plus text-info me-2"></i>
+                                                {% else %}
+                                                    <i class="fas fa-bell text-warning me-2"></i>
+                                                {% endif %}
+                                                <h6 class="mb-0">{{ notification.message }}</h6>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    {{ notification.timestamp|datetimeformat }}
+                                                </small>
+                                                {% if not notification.read %}
+                                                    <span class="badge bg-warning">New</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% if not notification.read %}
+                                            <button class="btn btn-sm btn-outline-success ms-2" 
+                                                    onclick="markNotificationRead({{ loop.index0 }})"
+                                                    title="Mark as read">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                    {% if notification.action_url and notification.action_url != '#' %}
+                                    <div class="mt-2">
+                                        <a href="{{ notification.action_url }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <!-- Notification Actions -->
+                            <div class="mt-4 border-top pt-3">
+                                <div class="d-flex justify-content-between">
+                                    <button onclick="markAllNotificationsRead()" class="btn btn-outline-success">
+                                        <i class="fas fa-check-double me-1"></i>Mark All as Read
+                                    </button>
+                                    <button onclick="clearAllNotifications()" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>Clear All
+                                    </button>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-bell-slash"></i>
+                                <h5>No notifications</h5>
+                                <p class="text-muted">You'll receive notifications here when teachers complete assessments or assignments</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Assessments -->
+        {% if children and total_assessments.value > 0 %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Assessments</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for child in children %}
+                        {% if child.assessments|length > 0 %}
+                            {% set latest_assessment = child.assessments[-1] %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-user-graduate me-2"></i>{{ child.name }}
+                                        </h6>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                {{ latest_assessment.timestamp.split('T')[0] }}
+                                            </small>
+                                        </p>
+                                        <div class="mb-2">
+                                            {% if latest_assessment.results.final_prediction == 'dyslexic' %}
+                                                <span class="badge bg-danger">Dyslexia Indicators Detected</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Minimal Indicators</span>
+                                            {% endif %}
+                                        </div>
+                                        <a href="/parent/assessments/{{ child.name }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-file-pdf me-1"></i>View Report
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+<!-- Add this to the navigation or sidebar in parent_dashboard.html -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Account Management</h5>
+        <div class="d-grid gap-2">
+            <a href="/parent/profile" class="btn btn-outline-primary">
+                <i class="fas fa-user-circle me-2"></i>My Profile
+            </a>
+            <a href="/parent/add-child" class="btn btn-outline-success">
+                <i class="fas fa-user-plus me-2"></i>Add Another Child
+            </a>
+        </div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mark single notification as read
+        function markNotificationRead(notificationId) {
+            fetch(`/api/mark-notification-read/${notificationId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update UI
+                    const notificationEl = document.getElementById(`notification-${notificationId}`);
+                    notificationEl.classList.remove('unread');
+                    const badge = notificationEl.querySelector('.badge');
+                    if (badge) badge.remove();
+                    
+                    // Update notification count
+                    updateNotificationCount();
+                }
+            });
+        }
+        
+        // Mark all notifications as read
+        function markAllNotificationsRead() {
+            fetch('/api/mark-all-notifications-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Remove unread styling from all notifications
+                    document.querySelectorAll('.notification-item.unread').forEach(el => {
+                        el.classList.remove('unread');
+                        const badge = el.querySelector('.badge');
+                        if (badge) badge.remove();
+                    });
+                    
+                    // Update notification count
+                    updateNotificationCount();
+                    alert(`${data.count} notifications marked as read`);
+                }
+            });
+        }
+        
+        // Clear all notifications
+        function clearAllNotifications() {
+            if (confirm('Are you sure you want to clear all notifications? This action cannot be undone.')) {
+                fetch('/api/clear-all-notifications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Clear notifications list
+                        document.getElementById('notificationsList').innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-bell-slash"></i>
+                                <h5>No notifications</h5>
+                                <p class="text-muted">You'll receive notifications here when teachers complete assessments or assignments</p>
+                            </div>
+                        `;
+                        
+                        // Update notification count
+                        updateNotificationCount();
+                    }
+                });
+            }
+        }
+        
+        // Update notification count badge
+        function updateNotificationCount() {
+            const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+            const badge = document.querySelector('.card-header .badge.bg-danger');
+            if (badge) {
+                badge.textContent = `${unreadCount} unread`;
+                if (unreadCount === 0) {
+                    badge.classList.remove('bg-danger');
+                    badge.classList.add('bg-secondary');
+                } else {
+                    badge.classList.remove('bg-secondary');
+                    badge.classList.add('bg-danger');
+                }
+            }
+            
+            // Update stat card
+            const statBadge = document.querySelector('.stat-card:nth-child(3) .stat-number');
+            if (statBadge) {
+                statBadge.textContent = unreadCount;
+            }
+        }
+        
+        // Auto-refresh notifications every 30 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>

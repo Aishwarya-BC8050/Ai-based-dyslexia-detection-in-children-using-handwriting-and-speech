@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Assessment - DyslexiaDetect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-brain text-2xl text-blue-600 mr-3"></i>
+                    <span class="text-xl font-bold text-gray-800">DyslexiaDetect - New Assessment</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard/teacher" class="text-gray-600 hover:text-gray-800">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">New Dyslexia Assessment</h1>
+            <p class="text-gray-600 mb-8">Upload handwriting and speech samples for analysis</p>
+
+            <form id="assessmentForm" enctype="multipart/form-data">
+                <!-- Child Information -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Child Information</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="childName">
+                                Child's Full Name *
+                            </label>
+                            <input type="text" id="childName" name="childName" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter child's name">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="childAge">
+                                Age *
+                            </label>
+                            <input type="number" id="childAge" name="childAge" required min="5" max="18"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="Enter age">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="childGrade">
+                                Grade Level *
+                            </label>
+                            <input type="text" id="childGrade" name="childGrade" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder="e.g., 3rd Grade">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="parent_id">
+                                Parent *
+                            </label>
+                            <select id="parent_id" name="parent_id" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Parent</option>
+                                {% for parent in parents %}
+                                <option value="{{ parent.id }}">{{ parent.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Uploads -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Upload Samples</h2>
+                    <p class="text-gray-600 mb-6 text-sm">Upload at least one sample for analysis. Both handwriting and speech samples provide more accurate results.</p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Handwriting Upload -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition duration-300">
+                            <i class="fas fa-pen-fancy text-3xl text-blue-500 mb-4"></i>
+                            <h3 class="font-semibold text-lg mb-2">Handwriting Sample</h3>
+                            <p class="text-gray-600 text-sm mb-4">Upload an image of child's handwriting</p>
+                            <input type="file" id="handwriting" name="handwriting" accept="image/*"
+                                class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <p class="text-xs text-gray-500 mt-2">Supports: JPG, PNG, JPEG</p>
+                        </div>
+
+                        <!-- Speech Upload -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-green-400 transition duration-300">
+                            <i class="fas fa-microphone text-3xl text-green-500 mb-4"></i>
+                            <h3 class="font-semibold text-lg mb-2">Speech Sample</h3>
+                            <p class="text-gray-600 text-sm mb-4">Upload an audio recording of child's speech</p>
+                            <input type="file" id="speech" name="speech" accept="audio/*"
+                                class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                            <p class="text-xs text-gray-500 mt-2">Supports: MP3, WAV, M4A</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" id="submitBtn"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-lg text-lg transition duration-300 transform hover:scale-105 inline-flex items-center">
+                        <i class="fas fa-play-circle mr-2"></i> Start Analysis
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading Spinner (Hidden by default) -->
+            <div id="loadingSpinner" class="hidden text-center py-8">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                <p class="text-gray-600">Analyzing samples... This may take a few moments.</p>
+            </div>
+
+            <!-- Results (Hidden by default) -->
+            <div id="resultsSection" class="hidden mt-8 p-6 bg-green-50 rounded-lg">
+                <h2 class="text-2xl font-bold text-green-800 mb-4">Analysis Complete!</h2>
+                <div id="resultsContent"></div>
+                <div class="mt-6">
+                    <a href="/dashboard/teacher" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg inline-flex items-center">
+                        <i class="fas fa-tachometer-alt mr-2"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContent = document.getElementById('resultsContent');
+
+            // Show loading, hide form
+            submitBtn.disabled = true;
+            document.getElementById('assessmentForm').classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('/api/submit-assessment', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                loadingSpinner.classList.add('hidden');
+
+                if (data.success) {
+                    // Show results
+                    let riskColor = 'green';
+                    if (data.overall_risk === 'High') riskColor = 'red';
+                    else if (data.overall_risk === 'Medium') riskColor = 'yellow';
+
+                    resultsContent.innerHTML = `
+                        <div class="mb-6">
+                            <span class="bg-${riskColor}-100 text-${riskColor}-800 px-4 py-2 rounded-full text-lg font-semibold">
+                                Overall Risk: ${data.overall_risk}
+                            </span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            ${data.results.handwriting ? `
+                            <div class="bg-white p-4 rounded-lg shadow">
+                                <h3 class="font-semibold text-lg mb-3 text-blue-600">
+                                    <i class="fas fa-pen-fancy mr-2"></i>Handwriting Analysis
+                                </h3>
+                                <p><strong>Prediction:</strong> ${data.results.handwriting.prediction}</p>
+                                <p><strong>Risk Level:</strong> ${data.results.handwriting.risk_level}</p>
+                                <p><strong>Confidence:</strong> ${data.results.handwriting.confidence}</p>
+                            </div>
+                            ` : ''}
+                            ${data.results.speech ? `
+                            <div class="bg-white p-4 rounded-lg shadow">
+                                <h3 class="font-semibold text-lg mb-3 text-green-600">
+                                    <i class="fas fa-microphone mr-2"></i>Speech Analysis
+                                </h3>
+                                <p><strong>Prediction:</strong> ${data.results.speech.prediction}</p>
+                                <p><strong>Risk Level:</strong> ${data.results.speech.risk_level}</p>
+                                <p><strong>Confidence:</strong> ${data.results.speech.confidence}</p>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                            <p class="text-blue-800">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                The parent has been notified and can now download the report from their dashboard.
+                            </p>
+                        </div>
+                    `;
+                    resultsSection.classList.remove('hidden');
+                } else {
+                    alert('Assessment failed: ' + data.message);
+                    // Show form again
+                    document.getElementById('assessmentForm').classList.remove('hidden');
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                loadingSpinner.classList.add('hidden');
+                document.getElementById('assessmentForm').classList.remove('hidden');
+                submitBtn.disabled = false;
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+{
+  "teacher@school.com": {
+    "password": "teacher123",
+    "role": "teacher",
+    "name": "Demo Teacher",
+    "school": "Demo School",
+    "students": [
+      "Aishwarya BC",
+      "ravi",
+      "susma",
+      "Aishwarya"
+    ],
+    "notifications": [
+      {
+        "message": "New dyslexia assessment completed for ravi by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-03-17T06:01:09.201252",
+        "read": false,
+        "action_url": "/parent/assessments/ravi"
+      },
+      {
+        "message": "Your child ravi has been added to the dyslexia assessment system by Demo Teacher",
+        "type": "new_student",
+        "timestamp": "2025-12-03T13:59:20.199166",
+        "read": false,
+        "action_url": "#"
+      },
+      {
+        "message": "New handwriting assignment submitted for Demo Student by parent",
+        "type": "assignment",
+        "timestamp": "2025-12-03T13:27:37.474858",
+        "read": false,
+        "action_url": "#"
+      }
+    ]
+  },
+  "parent@home.com": {
+    "password": "parent123",
+    "role": "parent",
+    "name": "Demo Parent",
+    "children": [
+      "Demo Student"
+    ],
+    "notifications": [
+      {
+        "message": "New dyslexia assessment completed for susma by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-03-13T15:40:14.885360",
+        "read": false,
+        "action_url": "/parent/assessments/susma"
+      },
+      {
+        "message": "Your child susma has been added to the dyslexia assessment system by Demo Teacher",
+        "type": "new_student",
+        "timestamp": "2026-03-13T15:39:21.872223",
+        "read": false,
+        "action_url": "#"
+      }
+    ]
+  },
+  "johnson.family@school.com": {
+    "password": "johnson123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Johnson",
+    "children": [
+      "Emma Johnson",
+      "Ethan Johnson"
+    ],
+    "notifications": [
+      {
+        "message": "New dyslexia assessment completed for Aishwarya by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-03-17T10:13:00.050747",
+        "read": false,
+        "action_url": "/parent/assessments/Emma Johnson"
+      },
+      {
+        "message": "New dyslexia assessment completed for Aishwarya by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-03-17T10:11:48.331392",
+        "read": false,
+        "action_url": "/parent/assessments/Emma Johnson"
+      },
+      {
+        "message": "Your child Aishwarya has been added to the dyslexia assessment system by Demo Teacher",
+        "type": "new_student",
+        "timestamp": "2026-03-17T10:09:24.937581",
+        "read": false,
+        "action_url": "#"
+      },
+      {
+        "message": "New dyslexia assessment completed for Emma Johnson by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2025-12-03T20:55:26.266941",
+        "read": false,
+        "action_url": "/parent/assessments/Emma Johnson"
+      }
+    ]
+  },
+  "smith.family@school.com": {
+    "password": "smith123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Smith",
+    "children": [
+      "Liam Smith",
+      "Lily Smith"
+    ],
+    "notifications": [
+      {
+        "message": "New dyslexia assessment completed for Liam Smith by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-01-16T19:52:12.386968",
+        "read": false,
+        "action_url": "/parent/assessments/Liam Smith"
+      }
+    ]
+  },
+  "brown.parent@school.com": {
+    "password": "brown123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Brown",
+    "children": [
+      "Olivia Brown"
+    ],
+    "notifications": []
+  },
+  "williams.parent@school.com": {
+    "password": "williams123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Williams",
+    "children": [
+      "Noah Williams"
+    ],
+    "notifications": []
+  },
+  "jones.parent@school.com": {
+    "password": "jones123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Jones",
+    "children": [
+      "Ava Jones"
+    ],
+    "notifications": []
+  },
+  "garcia.parent@school.com": {
+    "password": "garcia123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Garcia",
+    "children": [
+      "Lucas Garcia"
+    ],
+    "notifications": []
+  },
+  "miller.parent@school.com": {
+    "password": "miller123",
+    "role": "parent",
+    "name": "Mr. & Mrs. Miller",
+    "children": [
+      "Isabella Miller"
+    ],
+    "notifications": [
+      {
+        "message": "New dyslexia assessment completed for Isabella Miller by teacher Demo Teacher",
+        "type": "assessment",
+        "timestamp": "2026-03-17T09:29:56.827799",
+        "read": false,
+        "action_url": "/parent/assessments/Isabella Miller"
+      }
+    ]
+  },
+  "demo.parent@school.com": {
+    "password": "password123",
+    "role": "parent",
+    "name": "Demo Parent",
+    "children": [
+      "Demo Student"
+    ],
+    "notifications": []
+  }
+}
